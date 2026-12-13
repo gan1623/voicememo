@@ -17,8 +17,8 @@ const memoCount = document.getElementById("memoCount");
 
 // 録音処理に使用する変数
 let mediaStream = null;
-let mediaRecorder = null;
-let audioChunks = [];
+// let mediaRecorder = null;
+// let audioChunks = [];
 // let audioURL = null;
 
 // 録音時間の管理
@@ -59,64 +59,162 @@ let databaseReady = false;
 let databaseBusy = false;
 
 // 録音開始処理
+// async function startRecording() {
+
+//     // startButton.disabled = true;
+//     // stopButton.disabled = true;
+
+//     if (appState !== STATE.IDLE || !databaseReady || databaseBusy){
+//         return
+//     }
+    
+//     setState(STATE.STARTING)
+//     // releaseAudioURLs();
+
+//     statusMessage.textContent = "マイクを起動しています。";
+
+//     try {
+
+//         // マイクから音声を取得
+//         mediaStream =
+//             await navigator.mediaDevices.getUserMedia({
+//                 audio: true
+//             });
+
+//         // MediaRecorderの生成
+//         mediaRecorder = new MediaRecorder(mediaStream);
+
+//         // 録音データの初期化
+//         audioChunks = [];
+
+//         // イベントリスナーの登録
+//         mediaRecorder.addEventListener(
+//             "dataavailable",
+//             handleDataAvailable
+//         );
+
+//         mediaRecorder.addEventListener(
+//             "stop",
+//             handleRecordingStop
+//         );
+
+//         mediaRecorder.addEventListener(
+//             "error",
+//             handleRecordingError
+//         );
+
+//         // // 再生中の音声を停止
+//         // audioPlayer.pause();
+
+//         // 録音開始
+//         mediaRecorder.start(1000);
+
+//         // stopButton.disabled = false;
+
+//         startTimer();
+//         setState(STATE.RECORDING);
+
+//         statusMessage.textContent = "録音中です。";
+
+//     } catch (error) {
+
+//         handleRecordingError(error);
+
+//     }
+
+// }
 async function startRecording() {
 
-    // startButton.disabled = true;
-    // stopButton.disabled = true;
-
-    if (appState !== STATE.IDLE || !databaseReady || databaseBusy){
-        return
+    if (appState !== STATE.IDLE ||
+        !databaseReady || databaseBusy) {
+        return;
     }
-    
-    setState(STATE.STARTING)
-    // releaseAudioURLs();
+
+    setState(STATE.STARTING);
 
     statusMessage.textContent = "マイクを起動しています。";
+
+    let stream = null;
 
     try {
 
         // マイクから音声を取得
-        mediaStream =
+        stream =
             await navigator.mediaDevices.getUserMedia({
                 audio: true
             });
 
+        // 録音ごとに音声チャンクを管理
+        const chunks = [];
+
         // MediaRecorderの生成
-        mediaRecorder = new MediaRecorder(mediaStream);
+        const recorder = new MediaRecorder(stream);
 
-        // 録音データの初期化
-        audioChunks = [];
+        mediaRecorder = recorder;
 
-        // イベントリスナーの登録
-        mediaRecorder.addEventListener(
-            "dataavailable",
-            handleDataAvailable
-        );
+        // 録音データの取得
+        recorder.ondataavailable = (event) => {
 
-        mediaRecorder.addEventListener(
-            "stop",
-            handleRecordingStop
-        );
+            if (event.data.size > 0) {
+                chunks.push(event.data);
+            }
 
-        mediaRecorder.addEventListener(
-            "error",
-            handleRecordingError
-        );
+        };
 
-        // // 再生中の音声を停止
-        // audioPlayer.pause();
+        // 録音終了時の処理
+        recorder.onstop = () => {
+
+            const audioBlob = new Blob(chunks, {
+                type: chunks[0]?.type || recorder.mimeType
+            });
+
+            // マイクの解放
+            stream.getTracks().forEach(
+                track => track.stop()
+            );
+
+            mediaRecorder = null;
+
+            handleRecordingStop(audioBlob);
+
+        };
+
+        // エラー発生時の処理
+        recorder.onerror = (event) => {
+
+            recorder.onstop = null;
+            recorder.ondataavailable = null;
+
+            stream.getTracks().forEach(
+                track => track.stop()
+            );
+
+            mediaRecorder = null;
+
+            handleRecordingError(event.error);
+
+        };
 
         // 録音開始
-        mediaRecorder.start(1000);
-
-        // stopButton.disabled = false;
+        recorder.start();
 
         startTimer();
+
         setState(STATE.RECORDING);
 
         statusMessage.textContent = "録音中です。";
 
     } catch (error) {
+
+        if (stream !== null) {
+
+            stream.getTracks().forEach(
+                track => track.stop()
+            );
+
+        }
+
+        mediaRecorder = null;
 
         handleRecordingError(error);
 
@@ -124,19 +222,39 @@ async function startRecording() {
 
 }
 
-
 // 録音停止処理
+// function stopRecording() {
+
+//     if(appState !== STATE.RECORDING) {
+//         return;
+//     }
+
+//     if (mediaRecorder !== null &&
+//         mediaRecorder.state === "recording") {
+
+//         // stopButton.disabled = true;
+//         setState(STATE.STOPPING)
+
+//         stopTimer();
+
+//         statusMessage.textContent =
+//             "録音を終了しています。";
+
+//         mediaRecorder.stop();
+
+//     }
+
+// }
 function stopRecording() {
 
-    if(appState !== STATE.RECORDING) {
+    if (appState !== STATE.RECORDING) {
         return;
     }
 
     if (mediaRecorder !== null &&
         mediaRecorder.state === "recording") {
 
-        // stopButton.disabled = true;
-        setState(STATE.STOPPING)
+        setState(STATE.STOPPING);
 
         stopTimer();
 
@@ -149,142 +267,196 @@ function stopRecording() {
 
 }
 
+// // 録音データ取得処理
+// function handleDataAvailable(event) {
 
-// 録音データ取得処理
-function handleDataAvailable(event) {
+//     if (event.data.size > 0) {
 
-    if (event.data.size > 0) {
+//         audioChunks.push(event.data);
 
-        audioChunks.push(event.data);
+//     }
 
-    }
-
-}
+// }
 
 
-// 録音終了時の処理
-async function handleRecordingStop() {
+// // 録音終了時の処理
+// async function handleRecordingStop() {
 
-    stopTimer()
-    setState(STATE.SAVING)
+//     stopTimer()
+//     setState(STATE.SAVING)
+
+//     try {
+
+//         // 録音データの生成
+//         const audioBlob = new Blob(audioChunks, {
+//             type: mediaRecorder.mimeType
+//         });
+//         // const audioBlob = new Blob(audioChunks, {
+//         //     type: audioChunks[0]?.type || mediaRecorder.mimeType
+//         // });
+
+//         // デバッグ用
+//         alert(
+//             "チャンク数：" + audioChunks.length +
+//             "\nデータサイズ：" + audioBlob.size +
+//             "\nMIMEタイプ：" + audioBlob.type +
+//             "\n録音時間：" + recordingDuration
+//         );
+
+//         // // デバッグ用
+//         // console.log(audioBlob.size, audioBlob.type);
+
+//         // const testAudio = document.createElement("audio");
+//         // testAudio.controls = true;
+//         // testAudio.src = URL.createObjectURL(audioBlob);
+//         // document.body.appendChild(testAudio);
+
+//         // マイクの解放
+//         releaseMicrophone();
+
+//         audioChunks = [];
+
+//         // 録音データの確認
+//         if (audioBlob.size === 0) {
+
+//             handleRecordingError(
+//                 new Error("録音データがありません。")
+//             );
+
+//             return;
+
+//         }
+
+//         const memo = createMemo(audioBlob);
+//         // await addMemo(memo)
+//         // memoTitle.value = "";
+//         // renderMemoList();
+//         await addMemo(memo);
+//         memoTitle.value = "";
+        
+//         // 空の一覧に表示されているメッセージを削除
+//         if (memos.length === 1) {
+//             memoList.replaceChildren();
+//         }
+        
+//         // 新しい音声メモだけを先頭に追加
+//         memoList.prepend(createMemoCard(memo));        
+
+//         // 登録件数を更新
+//         memoCount.textContent = memos.length;
+        
+//         statusMessage.textContent = "音声メモを登録しました。";
+
+//     } catch (error) {
+//         console.error(error);
+//         statusMessage.textContent =
+//             "登録失敗：" + error.name + "：" + error.message;
+
+//     } finally {
+
+//         releaseMicrophone();
+//         audioChunks = [];
+//         setState(STATE.IDLE)
+
+//     }
+
+// }
+async function handleRecordingStop(audioBlob) {
+
+    stopTimer();
+
+    setState(STATE.SAVING);
 
     try {
-
-        // 録音データの生成
-        const audioBlob = new Blob(audioChunks, {
-            type: mediaRecorder.mimeType
-        });
-        // const audioBlob = new Blob(audioChunks, {
-        //     type: audioChunks[0]?.type || mediaRecorder.mimeType
-        // });
-
-        // デバッグ用
-        alert(
-            "チャンク数：" + audioChunks.length +
-            "\nデータサイズ：" + audioBlob.size +
-            "\nMIMEタイプ：" + audioBlob.type +
-            "\n録音時間：" + recordingDuration
-        );
-
-        // // デバッグ用
-        // console.log(audioBlob.size, audioBlob.type);
-
-        // const testAudio = document.createElement("audio");
-        // testAudio.controls = true;
-        // testAudio.src = URL.createObjectURL(audioBlob);
-        // document.body.appendChild(testAudio);
-
-        // マイクの解放
-        releaseMicrophone();
-
-        audioChunks = [];
 
         // 録音データの確認
         if (audioBlob.size === 0) {
 
-            handleRecordingError(
-                new Error("録音データがありません。")
-            );
-
-            return;
+            throw new Error("録音データがありません。");
 
         }
 
+        // 音声メモの生成
         const memo = createMemo(audioBlob);
-        // await addMemo(memo)
-        // memoTitle.value = "";
-        // renderMemoList();
-        await addMemo(memo);
-        memoTitle.value = "";
-        
-        // 空の一覧に表示されているメッセージを削除
-        if (memos.length === 1) {
-            memoList.replaceChildren();
-        }
-        
-        // 新しい音声メモだけを先頭に追加
-        memoList.prepend(createMemoCard(memo));        
 
-        // 登録件数を更新
-        memoCount.textContent = memos.length;
-        
-        statusMessage.textContent = "音声メモを登録しました。";
+        // 音声メモの登録
+        await addMemo(memo);
+
+        // タイトルの初期化
+        memoTitle.value = "";
+
+        // 一覧表示の更新
+        renderMemoList();
+
+        statusMessage.textContent =
+            "音声メモを登録しました。";
 
     } catch (error) {
+
         console.error(error);
+
         statusMessage.textContent =
-            "登録失敗：" + error.name + "：" + error.message;
+            "登録失敗：" + error.message;
 
     } finally {
 
-        releaseMicrophone();
-        audioChunks = [];
-        setState(STATE.IDLE)
+        setState(STATE.IDLE);
 
     }
 
 }
 
+// // マイクの解放
+// function releaseMicrophone() {
 
-// マイクの解放
-function releaseMicrophone() {
+//     if (mediaStream !== null) {
 
-    if (mediaStream !== null) {
+//         mediaStream.getTracks().forEach(
+//             track => track.stop()
+//         );
 
-        mediaStream.getTracks().forEach(
-            track => track.stop()
-        );
+//         mediaStream = null;
 
-        mediaStream = null;
+//     }
 
-    }
-
-}
+// }
 
 
 // エラー処理
+// function handleRecordingError(error) {
+
+//     stopTimer()
+
+//     console.error(error);
+
+//     if (mediaRecorder !== null) {
+
+//         mediaRecorder.removeEventListener(
+//             "stop",
+//             handleRecordingStop
+//         );
+
+//     }
+
+//     releaseMicrophone();
+
+//     audioChunks = [];
+
+//     // startButton.disabled = false;
+//     // stopButton.disabled = true;
+//     setState(STATE.IDLE)
+
+//     statusMessage.textContent =
+//         "録音処理でエラーが発生しました。";
+
+// }
 function handleRecordingError(error) {
 
-    stopTimer()
+    stopTimer();
 
     console.error(error);
 
-    if (mediaRecorder !== null) {
-
-        mediaRecorder.removeEventListener(
-            "stop",
-            handleRecordingStop
-        );
-
-    }
-
-    releaseMicrophone();
-
-    audioChunks = [];
-
-    // startButton.disabled = false;
-    // stopButton.disabled = true;
-    setState(STATE.IDLE)
+    setState(STATE.IDLE);
 
     statusMessage.textContent =
         "録音処理でエラーが発生しました。";
@@ -362,11 +534,57 @@ function setState(state) {
 }
 
 // 画面表示の更新
+// function updateUI() {
+
+//     const isIdle =
+//         appState === STATE.IDLE &&
+//         databaseReady && 
+//         !databaseBusy;
+
+//     const isRecording =
+//         appState === STATE.RECORDING;
+
+//     memoTitle.disabled = !isIdle;
+
+//     startButton.disabled = !isIdle;
+
+//     stopButton.disabled = !isRecording;
+
+//     recordingTime.classList.toggle(
+//         "recording",
+//         isRecording
+//     );
+
+//     // audioPlayer.controls = isIdle;
+
+//     // if (!isIdle) {
+
+//     //     audioPlayer.pause();
+
+//     // }
+
+//     memoList.querySelectorAll("audio")
+//     .forEach(audio => {
+//         audio.controls = isIdle;
+//         if(!isIdle){
+//             audio.pause();
+//         }
+//     });
+
+//     // 削除ボタンの操作可否
+//     memoList.querySelectorAll(".delete-button")
+//         .forEach(button => {
+
+//             button.disabled = !isIdle;
+
+//         });
+    
+// }
 function updateUI() {
 
     const isIdle =
         appState === STATE.IDLE &&
-        databaseReady && 
+        databaseReady &&
         !databaseBusy;
 
     const isRecording =
@@ -383,22 +601,6 @@ function updateUI() {
         isRecording
     );
 
-    // audioPlayer.controls = isIdle;
-
-    // if (!isIdle) {
-
-    //     audioPlayer.pause();
-
-    // }
-
-    memoList.querySelectorAll("audio")
-    .forEach(audio => {
-        audio.controls = isIdle;
-        if(!isIdle){
-            audio.pause();
-        }
-    });
-
     // 削除ボタンの操作可否
     memoList.querySelectorAll(".delete-button")
         .forEach(button => {
@@ -406,7 +608,7 @@ function updateUI() {
             button.disabled = !isIdle;
 
         });
-    
+
 }
 
 // 録音日時の表示形式への変換
@@ -527,22 +729,22 @@ function createMemoCard(memo) {
 
     });
 
-    audio.addEventListener("error", () => {
-        alert(
-            "再生エラー：" + audio.error?.code +
-            "\n詳細：" + audio.error?.message +
-            "\nデータサイズ：" + memo.audioBlob.size +
-            "\nMIMEタイプ：" + memo.audioBlob.type
-        );
-    });
+    // audio.addEventListener("error", () => {
+    //     alert(
+    //         "再生エラー：" + audio.error?.code +
+    //         "\n詳細：" + audio.error?.message +
+    //         "\nデータサイズ：" + memo.audioBlob.size +
+    //         "\nMIMEタイプ：" + memo.audioBlob.type
+    //     );
+    // });
 
-    audio.addEventListener("loadedmetadata", () => {
-        alert(
-            "タイトル：" + memo.title +
-            "\n再生時間：" + audio.duration +
-            "\nデータサイズ：" + memo.audioBlob.size
-        );
-    });
+    // audio.addEventListener("loadedmetadata", () => {
+    //     alert(
+    //         "タイトル：" + memo.title +
+    //         "\n再生時間：" + audio.duration +
+    //         "\nデータサイズ：" + memo.audioBlob.size
+    //     );
+    // });
     
     // 削除ボタンの生成
     const deleteButton = document.createElement("button");
