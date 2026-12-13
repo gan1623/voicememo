@@ -170,12 +170,14 @@ async function handleRecordingStop() {
         // const audioBlob = new Blob(audioChunks, {
         //     type: audioChunks[0]?.type || mediaRecorder.mimeType
         // });
-        // alert(
-        //     "チャンク数：" + audioChunks.length +
-        //     "\nデータサイズ：" + audioBlob.size +
-        //     "\nMIMEタイプ：" + audioBlob.type +
-        //     "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
-        // );
+
+        // デバッグ用
+        alert(
+            "チャンク数：" + audioChunks.length +
+            "\nデータサイズ：" + audioBlob.size +
+            "\nMIMEタイプ：" + audioBlob.type +
+            "\n録音時間：" + recordingDuration
+        );
 
         // // デバッグ用
         // console.log(audioBlob.size, audioBlob.type);
