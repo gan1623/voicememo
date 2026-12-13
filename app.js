@@ -177,13 +177,13 @@ async function handleRecordingStop() {
         //     "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
         // );
 
-        // デバッグ用
-        console.log(audioBlob.size, audioBlob.type);
+        // // デバッグ用
+        // console.log(audioBlob.size, audioBlob.type);
 
-        const testAudio = document.createElement("audio");
-        testAudio.controls = true;
-        testAudio.src = URL.createObjectURL(audioBlob);
-        document.body.appendChild(testAudio);
+        // const testAudio = document.createElement("audio");
+        // testAudio.controls = true;
+        // testAudio.src = URL.createObjectURL(audioBlob);
+        // document.body.appendChild(testAudio);
 
         // マイクの解放
         releaseMicrophone();
