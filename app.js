@@ -163,24 +163,26 @@ async function handleRecordingStop() {
     try {
 
         // 録音データの生成
-        // const audioBlob = new Blob(audioChunks, {
-        //     type: mediaRecorder.mimeType
-        // });
         const audioBlob = new Blob(audioChunks, {
-            type: audioChunks[0]?.type || mediaRecorder.mimeType
+            type: mediaRecorder.mimeType
         });
-        alert(
-            "チャンク数：" + audioChunks.length +
-            "\nサイズ：" + audioBlob.size +
-            "\nMIMEタイプ：" + audioBlob.type
-        );
+        // const audioBlob = new Blob(audioChunks, {
+        //     type: audioChunks[0]?.type || mediaRecorder.mimeType
+        // });
+        // alert(
+        //     "チャンク数：" + audioChunks.length +
+        //     "\nデータサイズ：" + audioBlob.size +
+        //     "\nMIMEタイプ：" + audioBlob.type +
+        //     "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
+        // );
 
-        alert(
-            "チャンク数：" + audioChunks.length +
-            "\nデータサイズ：" + audioBlob.size +
-            "\nMIMEタイプ：" + audioBlob.type +
-            "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
-        );
+        // デバッグ用
+        console.log(audioBlob.size, audioBlob.type);
+
+        const testAudio = document.createElement("audio");
+        testAudio.controls = true;
+        testAudio.src = URL.createObjectURL(audioBlob);
+        document.body.appendChild(testAudio);
 
         // マイクの解放
         releaseMicrophone();
