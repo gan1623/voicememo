@@ -514,6 +514,23 @@ function createMemoCard(memo) {
 
     });
 
+    audio.addEventListener("error", () => {
+        alert(
+            "再生エラー：" + audio.error?.code +
+            "\n詳細：" + audio.error?.message +
+            "\nデータサイズ：" + memo.audioBlob.size +
+            "\nMIMEタイプ：" + memo.audioBlob.type
+        );
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+        alert(
+            "タイトル：" + memo.title +
+            "\n再生時間：" + audio.duration +
+            "\nデータサイズ：" + memo.audioBlob.size
+        );
+    });
+    
     // 削除ボタンの生成
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-button";
