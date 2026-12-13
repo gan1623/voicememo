@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>音声メモ</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+
+    <main class="container">
+
+        <h1>音声メモ</h1>
+
+        <section class="panel">
+
+            <label for="memoTitle">
+                音声メモのタイトル
+            </label>
+
+            <input type="text"
+                   id="memoTitle"
+                   placeholder="タイトルを入力">
+
+            <div id="recordingTime">00:00</div>
+
+            <div class="button-group">
+
+                <button id="startButton">
+                    ● 録音開始
+                </button>
+
+                <button id="stopButton" disabled>
+                    ■ 録音停止
+                </button>
+
+            </div>
+
+            <p id="statusMessage">
+                録音を開始してください。
+            </p>
+
+            <!-- <audio id="audioPlayer"
+                   controls
+                   hidden>
+            </audio> -->
+
+        </section>
+
+        <section class="panel">
+
+            <div class="list-header">
+                <h2>音声メモ一覧</h2>
+                <span id="memoCount">0件</span>
+            </div>
+
+            <div id="memoList">
+
+                <p class="empty-message">
+                    音声メモはありません。
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
