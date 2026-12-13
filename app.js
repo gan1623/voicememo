@@ -62,8 +62,8 @@ async function startRecording() {
     }
     
     setState(STATE.STARTING)
-    releaseAudioURLs();
-    
+    // releaseAudioURLs();
+
     statusMessage.textContent = "マイクを起動しています。";
 
     try {
@@ -524,10 +524,7 @@ function createMemoCard(memo) {
     card.appendChild(title);
     card.appendChild(date);
     card.appendChild(duration);
-    // card.appendChild(audio);
-    if (memoList.children.length === 0) {
-        card.appendChild(audio);
-    }
+    card.appendChild(audio);
     card.appendChild(deleteButton);
 
     return card;
