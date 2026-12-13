@@ -62,7 +62,8 @@ async function startRecording() {
     }
     
     setState(STATE.STARTING)
-
+    releaseAudioURLs();
+    
     statusMessage.textContent = "マイクを起動しています。";
 
     try {
