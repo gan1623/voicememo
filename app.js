@@ -421,7 +421,7 @@ function createMemo(audioBlob) {
 // 音声メモの登録
 async function addMemo(memo) {
 
-    // await insertMemoToDB(memo);
+    await insertMemoToDB(memo);
     memos.push(memo);
 
 }
@@ -524,7 +524,10 @@ function createMemoCard(memo) {
     card.appendChild(title);
     card.appendChild(date);
     card.appendChild(duration);
-    card.appendChild(audio);
+    // card.appendChild(audio);
+    if (memoList.children.length === 0) {
+        card.appendChild(audio);
+    }
     card.appendChild(deleteButton);
 
     return card;
