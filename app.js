@@ -211,10 +211,23 @@ async function handleRecordingStop() {
         }
 
         const memo = createMemo(audioBlob);
-        await addMemo(memo)
+        // await addMemo(memo)
+        // memoTitle.value = "";
+        // renderMemoList();
+        await addMemo(memo);
         memoTitle.value = "";
-        renderMemoList();
+        
+        // 空の一覧に表示されているメッセージを削除
+        if (memos.length === 1) {
+            memoList.replaceChildren();
+        }
+        
+        // 新しい音声メモだけを先頭に追加
+        memoList.prepend(createMemoCard(memo));        
 
+        // 登録件数を更新
+        memoCount.textContent = memos.length;
+        
         statusMessage.textContent = "音声メモを登録しました。";
 
     } catch (error) {
