@@ -1,3 +1,10 @@
+document.title = "音声メモアプリ TEST-01";
+
+document.body.insertAdjacentHTML(
+    "afterbegin",
+    "<p>DEBUG VERSION 01</p>"
+);
+
 // HTML要素の取得
 const startButton = document.getElementById("startButton");
 const stopButton = document.getElementById("stopButton");
