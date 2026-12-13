@@ -167,6 +167,13 @@ async function handleRecordingStop() {
             type: mediaRecorder.mimeType
         });
 
+        alert(
+            "チャンク数：" + audioChunks.length +
+            "\nデータサイズ：" + audioBlob.size +
+            "\nMIMEタイプ：" + audioBlob.type +
+            "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
+        );
+        
         // マイクの解放
         releaseMicrophone();
 
