@@ -107,7 +107,7 @@ async function startRecording() {
         // audioPlayer.pause();
 
         // 録音開始
-        mediaRecorder.start();
+        mediaRecorder.start(1000);
 
         // stopButton.disabled = false;
 
