@@ -421,7 +421,7 @@ function createMemo(audioBlob) {
 // 音声メモの登録
 async function addMemo(memo) {
 
-    await insertMemoToDB(memo);
+    // await insertMemoToDB(memo);
     memos.push(memo);
 
 }
