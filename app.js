@@ -163,9 +163,17 @@ async function handleRecordingStop() {
     try {
 
         // 録音データの生成
+        // const audioBlob = new Blob(audioChunks, {
+        //     type: mediaRecorder.mimeType
+        // });
         const audioBlob = new Blob(audioChunks, {
-            type: mediaRecorder.mimeType
+            type: audioChunks[0]?.type || mediaRecorder.mimeType
         });
+        alert(
+            "チャンク数：" + audioChunks.length +
+            "\nサイズ：" + audioBlob.size +
+            "\nMIMEタイプ：" + audioBlob.type
+        );
 
         alert(
             "チャンク数：" + audioChunks.length +
@@ -173,7 +181,7 @@ async function handleRecordingStop() {
             "\nMIMEタイプ：" + audioBlob.type +
             "\nチャンクのMIMEタイプ：" + audioChunks[0]?.type
         );
-        
+
         // マイクの解放
         releaseMicrophone();
 
@@ -201,11 +209,6 @@ async function handleRecordingStop() {
         console.error(error);
         statusMessage.textContent =
             "登録失敗：" + error.name + "：" + error.message;
-
-    // } catch (error) {
-
-    //     console.error(error);
-    //     statusMessage.textContent = "音声メモの登録に失敗しました。";
 
     } finally {
 
