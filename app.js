@@ -198,9 +198,14 @@ async function handleRecordingStop() {
         statusMessage.textContent = "音声メモを登録しました。";
 
     } catch (error) {
-
         console.error(error);
-        statusMessage.textContent = "音声メモの登録に失敗しました。";
+        statusMessage.textContent =
+            "登録失敗：" + error.name + "：" + error.message;
+
+    // } catch (error) {
+
+    //     console.error(error);
+    //     statusMessage.textContent = "音声メモの登録に失敗しました。";
 
     } finally {
 
